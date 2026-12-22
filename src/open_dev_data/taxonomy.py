@@ -205,9 +205,9 @@ class Taxonomy:
     def _connect_eco(self, parent: str, child: str) -> None:
         """Connect a child ecosystem to a parent."""
         if parent not in self.eco_ids:
-            raise InvalidParentEcosystem(f"Parent ecosystem '{parent}' does not exist")
+            raise InvalidParentEcosystem(f"Üst ekosistem '{parent}' mevcut değil")
         if child not in self.eco_ids:
-            raise InvalidChildEcosystem(f"Child ecosystem '{child}' does not exist")
+            raise InvalidChildEcosystem(f"Alt ekosistem '{child}' mevcut değil")
 
         parent_id = self.eco_ids[parent]
         child_id = self.eco_ids[child]
@@ -225,16 +225,16 @@ class Taxonomy:
     def _disconnect_eco(self, parent: str, child: str) -> None:
         """Disconnect a child ecosystem from a parent."""
         if parent not in self.eco_ids:
-            raise InvalidParentEcosystem(f"Parent ecosystem '{parent}' does not exist")
+            raise InvalidParentEcosystem(f"Üst ekosistem '{parent}' mevcut değil")
         if child not in self.eco_ids:
-            raise InvalidChildEcosystem(f"Child ecosystem '{child}' does not exist")
+            raise InvalidChildEcosystem(f"Alt ekosistem '{child}' mevcut değil")
 
         parent_id = self.eco_ids[parent]
         child_id = self.eco_ids[child]
 
         # Remove from parent -> children mapping
         if parent_id not in self.parent_to_children:
-            raise ParentEcosystemHasNoChildren(f"Parent '{parent}' has no children")
+            raise ParentEcosystemHasNoChildren(f"Üst ekosistem '{parent}' için alt ekosistem yok")
         self.parent_to_children[parent_id].discard(child_id)
 
         # Remove from child -> parents mapping
@@ -258,7 +258,7 @@ class Taxonomy:
     def _remove_eco(self, eco_name: str) -> None:
         """Remove an ecosystem."""
         if eco_name not in self.eco_ids:
-            raise InvalidEcosystem(f"Ecosystem '{eco_name}' does not exist")
+            raise InvalidEcosystem(f"'{eco_name}' ekosistemi mevcut değil")
 
         eco_id = self.eco_ids[eco_name]
         self._remove_eco_by_id(eco_id)
@@ -269,7 +269,7 @@ class Taxonomy:
     ) -> None:
         """Add a repository to an ecosystem with optional tags."""
         if eco_name not in self.eco_ids:
-            raise InvalidEcosystem(f"Ecosystem '{eco_name}' does not exist")
+            raise InvalidEcosystem(f"'{eco_name}' ekosistemi mevcut değil")
 
         eco_id = self.eco_ids[eco_name]
 
@@ -307,7 +307,7 @@ class Taxonomy:
             return
 
         if src not in self.repo_ids:
-            raise InvalidSourceRepo(f"Source repo '{src}' does not exist")
+            raise InvalidSourceRepo(f"Kaynak depo '{src}' mevcut değil")
 
         src_id = self.repo_ids[src]
 
@@ -333,10 +333,10 @@ class Taxonomy:
     def _move_eco(self, src: str, dst: str) -> None:
         """Move/rename an ecosystem."""
         if src not in self.eco_ids:
-            raise InvalidSourceEcosystem(f"Source ecosystem '{src}' does not exist")
+            raise InvalidSourceEcosystem(f"Kaynak ekosistem '{src}' mevcut değil")
         if dst in self.eco_ids:
             raise DestinationEcosystemAlreadyExists(
-                f"Destination ecosystem '{dst}' already exists"
+                f"Hedef ekosistem '{dst}' zaten mevcut"
             )
 
         src_id = self.eco_ids[src]
@@ -349,15 +349,15 @@ class Taxonomy:
     def _remove_repo_from_ecosystem(self, eco_name: str, repo_url: str) -> None:
         """Remove a repository from an ecosystem."""
         if eco_name not in self.eco_ids:
-            raise InvalidEcosystem(f"Ecosystem '{eco_name}' does not exist")
+            raise InvalidEcosystem(f"'{eco_name}' ekosistemi mevcut değil")
 
         eco_id = self.eco_ids[eco_name]
 
         if eco_id not in self.eco_to_repos:
-            raise EcosystemHasNoRepos(f"Ecosystem '{eco_name}' has no repos")
+            raise EcosystemHasNoRepos(f"'{eco_name}' ekosisteminde depo yok")
 
         if repo_url not in self.repo_ids:
-            raise InvalidRepo(f"Repo '{repo_url}' does not exist")
+            raise InvalidRepo(f"'{repo_url}' deposu mevcut değil")
 
         repo_id = self.repo_ids[repo_url]
         self.eco_to_repos[eco_id].discard(repo_id)
@@ -371,14 +371,14 @@ class Taxonomy:
     def _cmd_ecoadd(self, tokens: list[str]) -> None:
         """Handle ecoadd command."""
         if len(tokens) != 1:
-            raise EcoAddRequiresOneParameter("ecoadd requires exactly one parameter")
+            raise EcoAddRequiresOneParameter("ecoadd tam olarak bir parametre gerektirir")
         self._add_eco(tokens[0])
 
     def _cmd_repadd(self, tokens: list[str]) -> None:
         """Handle repadd command."""
         if len(tokens) < 2:
             raise RepAddRequiresAtLeastTwoParameters(
-                "repadd requires at least two parameters"
+                "repadd en az iki parametre gerektirir"
             )
 
         eco_name = tokens[0]
@@ -390,7 +390,7 @@ class Taxonomy:
         """Handle ecocon command."""
         if len(tokens) != 2:
             raise EcoConRequiresExactlyTwoParameters(
-                "ecocon requires exactly two parameters"
+                "ecocon tam olarak iki parametre gerektirir"
             )
         self._connect_eco(tokens[0], tokens[1])
 
@@ -398,7 +398,7 @@ class Taxonomy:
         """Handle ecodis command."""
         if len(tokens) != 2:
             raise EcoDisRequiresExactlyTwoParameters(
-                "ecodis requires exactly two parameters"
+                "ecodis tam olarak iki parametre gerektirir"
             )
         self._disconnect_eco(tokens[0], tokens[1])
 
@@ -406,7 +406,7 @@ class Taxonomy:
         """Handle ecorem command."""
         if len(tokens) != 1:
             raise EcoRemRequiresExactlyTwoParameters(
-                "ecorem requires exactly one parameter"
+                "ecorem tam olarak bir parametre gerektirir"
             )
         self._remove_eco(tokens[0])
 
@@ -414,7 +414,7 @@ class Taxonomy:
         """Handle repmov command."""
         if len(tokens) != 2:
             raise RepMovRequiresExactlyTwoParameters(
-                "repmov requires exactly two parameters"
+                "repmov tam olarak iki parametre gerektirir"
             )
         self._move_repo(tokens[0], tokens[1])
 
@@ -422,7 +422,7 @@ class Taxonomy:
         """Handle ecomov command."""
         if len(tokens) != 2:
             raise EcoMovRequiresExactlyTwoParameters(
-                "ecomov requires exactly two parameters"
+                "ecomov tam olarak iki parametre gerektirir"
             )
         self._move_eco(tokens[0], tokens[1])
 
@@ -430,7 +430,7 @@ class Taxonomy:
         """Handle reprem command."""
         if len(tokens) != 2:
             raise RepRemRequiresExactlyTwoParameters(
-                "reprem requires exactly two parameters"
+                "reprem tam olarak iki parametre gerektirir"
             )
         self._remove_repo_from_ecosystem(tokens[0], tokens[1])
 
@@ -502,7 +502,7 @@ class Taxonomy:
         try:
             files = os.listdir(root_dir)
         except OSError as e:
-            raise TaxonomyException(f"Cannot read directory '{root_dir}': {e}")
+            raise TaxonomyException(f"'{root_dir}' dizini okunamıyor: {e}")
 
         # Filter files with valid timestamps
         migration_files = []
@@ -525,7 +525,7 @@ class Taxonomy:
         # Check for errors
         if self.errors:
             self._print_errors()
-            raise ValidationFailed("Validation failed with errors")
+            raise ValidationFailed("Doğrulama hatalarla başarısız oldu")
 
     def _print_errors(self) -> None:
         """Print all errors to stderr."""
@@ -593,7 +593,7 @@ class Taxonomy:
         # Collect ecosystems to export
         if ecosystem:
             if ecosystem not in self.eco_ids:
-                raise InvalidEcosystem(f"Ecosystem '{ecosystem}' does not exist")
+                raise InvalidEcosystem(f"'{ecosystem}' ekosistemi mevcut değil")
             keys_list = [(ecosystem, self.eco_ids[ecosystem])]
         else:
             # Get all ecosystems and sort by name (case-insensitive)

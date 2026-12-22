@@ -4,12 +4,12 @@ NEWLINE=$'\n'
 
 print_usage() {
     echo "crypto-ecosystems 2.0"
-    echo "Taxonomy of crypto open source repositories${NEWLINE}"
-    echo "USAGE:${NEWLINE}    $0 <command> [arguments...]${NEWLINE}"
-    echo "SUBCOMMANDS:"
-    echo "    validate                   validate the taxonomy using the migrations data"
-    echo "    export <output_file>       export the taxonomy to a json file"
-    echo "    test                       run unit tests"
+    echo "Kripto açık kaynak depolarının taksonomisi${NEWLINE}"
+    echo "KULLANIM:${NEWLINE}    $0 <command> [arguments...]${NEWLINE}"
+    echo "ALT KOMUTLAR:"
+    echo "    validate                   taksonomiyi migrations verileriyle doğrular"
+    echo "    export <output_file>       taksonomiyi bir json dosyasına aktarır"
+    echo "    test                       birim testlerini çalıştırır"
     exit 1
 }
 
@@ -20,12 +20,12 @@ fi
 # Check for uv
 check_uv() {
     if ! command -v uv &> /dev/null; then
-        echo "Error: uv is not installed on this system."
+        echo "Hata: uv bu sistemde kurulu değil."
         echo ""
-        echo "To install uv, run:"
+        echo "uv kurmak için şunu çalıştırın:"
         echo "    curl -LsSf https://astral.sh/uv/install.sh | sh"
         echo ""
-        echo "For more information, visit:"
+        echo "Daha fazla bilgi için:"
         echo "    https://docs.astral.sh/uv/getting-started/installation/"
         echo ""
         exit 1
@@ -75,6 +75,6 @@ case "$1" in
         help
         ;;
     *)
-        echo "Unknown command: $1"
+        echo "Bilinmeyen komut: $1"
         exit 1
 esac

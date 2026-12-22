@@ -45,7 +45,7 @@ def import_parquet_to_duckdb(
         )
         return True
     except Exception as e:
-        console.print(f"[red]✗ Failed to import {parquet_path.name}: {e}[/red]")
+        console.print(f"[red]✗ {parquet_path.name} içe aktarılamadı: {e}[/red]")
         return False
 
 
@@ -75,23 +75,23 @@ def cmd_duckify(args: argparse.Namespace) -> None:
     # Validate input directory contains parquet files
     parquet_files = list(input_path.glob("*.parquet"))
     if not parquet_files:
-        console.print(f"[red]Error: No parquet files found in {args.input_dir}[/red]")
+        console.print(f"[red]Hata: {args.input_dir} içinde parquet dosyası bulunamadı[/red]")
         sys.exit(1)
 
     # Check if database already exists
     if output_path.exists() and not args.overwrite:
         console.print(
-            f"[red]Error: Database {args.output} already exists. Use --overwrite to replace it.[/red]"
+            f"[red]Hata: {args.output} veritabanı zaten var. Üzerine yazmak için --overwrite kullanın.[/red]"
         )
         sys.exit(1)
 
     # Remove existing database if overwriting
     if output_path.exists() and args.overwrite:
         output_path.unlink()
-        console.print(f"[yellow]Removed existing database: {args.output}[/yellow]")
+        console.print(f"[yellow]Mevcut veritabanı silindi: {args.output}[/yellow]")
 
-    console.print(f"[cyan]Creating DuckDB database: {args.output}[/cyan]")
-    console.print(f"[cyan]Found {len(parquet_files)} parquet files[/cyan]\n")
+    console.print(f"[cyan]DuckDB veritabanı oluşturuluyor: {args.output}[/cyan]")
+    console.print(f"[cyan]{len(parquet_files)} parquet dosyası bulundu[/cyan]\n")
 
     # Connect to DuckDB
     conn = duckdb.connect(str(output_path))
@@ -104,12 +104,12 @@ def cmd_duckify(args: argparse.Namespace) -> None:
     for parquet_file in parquet_files:
         table_name = sanitize_table_name(parquet_file.name, args.table_prefix)
 
-        console.print(f"[cyan]Creating table: {table_name}[/cyan]")
+        console.print(f"[cyan]Tablo oluşturuluyor: {table_name}[/cyan]")
 
         if import_parquet_to_duckdb(parquet_file, table_name, conn):
             successful += 1
             console.print(
-                f"[green]✓ Imported: {parquet_file.name} → {table_name}[/green]"
+                f"[green]✓ İçe aktarıldı: {parquet_file.name} → {table_name}[/green]"
             )
 
             # Get table info for summary
@@ -121,21 +121,21 @@ def cmd_duckify(args: argparse.Namespace) -> None:
 
     # Display schemas if requested
     if args.show_schema and table_info_list:
-        console.print("\n[bold cyan]Table Schemas:[/bold cyan]\n")
+        console.print("\n[bold cyan]Tablo Şemaları:[/bold cyan]\n")
 
         for table_name, schema, count in table_info_list:
-            console.print(f"[bold]{table_name}[/bold] ({count:,} rows)")
+            console.print(f"[bold]{table_name}[/bold] ({count:,} satır)")
 
             table = Table(show_header=True, header_style="bold magenta")
-            table.add_column("Column", style="cyan")
-            table.add_column("Type", style="green")
-            table.add_column("Null", style="yellow")
+            table.add_column("Sütun", style="cyan")
+            table.add_column("Tür", style="green")
+            table.add_column("Boş olabilir", style="yellow")
 
             for col in schema:
                 # Schema format: (column_name, column_type, null, key, default, extra)
                 col_name = col[0]
                 col_type = col[1]
-                col_null = "YES" if col[2] == "YES" else "NO"
+                col_null = "EVET" if col[2] == "YES" else "HAYIR"
                 table.add_row(col_name, col_type, col_null)
 
             console.print(table)
@@ -149,13 +149,13 @@ def cmd_duckify(args: argparse.Namespace) -> None:
     db_size_mb = db_size / (1024 * 1024)
 
     # Display summary
-    console.print("\n[bold]Import Summary:[/bold]")
-    console.print(f"  [green]Successful: {successful}[/green]")
+    console.print("\n[bold]İçe Aktarma Özeti:[/bold]")
+    console.print(f"  [green]Başarılı: {successful}[/green]")
     if failed > 0:
-        console.print(f"  [red]Failed: {failed}[/red]")
-    console.print(f"  [cyan]Total: {len(parquet_files)}[/cyan]")
-    console.print(f"  [cyan]Database size: {db_size_mb:.2f} MB[/cyan]")
-    console.print(f"\n[green]Database created: {output_path.absolute()}[/green]")
+        console.print(f"  [red]Başarısız: {failed}[/red]")
+    console.print(f"  [cyan]Toplam: {len(parquet_files)}[/cyan]")
+    console.print(f"  [cyan]Veritabanı boyutu: {db_size_mb:.2f} MB[/cyan]")
+    console.print(f"\n[green]Veritabanı oluşturuldu: {output_path.absolute()}[/green]")
 
     # Exit with error code if any imports failed
     if failed > 0:

@@ -11,5 +11,5 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         sys.exit(130)
     except Exception as e:
-        print(f"Error: {e}", file=sys.stderr)
+        print(f"Hata: {e}", file=sys.stderr)
         sys.exit(1)

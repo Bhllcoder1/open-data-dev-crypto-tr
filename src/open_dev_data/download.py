@@ -102,7 +102,7 @@ async def download_file(
                 if downloaded > 0:
                     headers["Range"] = f"bytes={downloaded}-"
                     console.print(
-                        f"[cyan]↻ {output_path.name}: Resuming from {downloaded:,} bytes[/cyan]"
+                        f"[cyan]↻ {output_path.name}: İndirme {downloaded:,} bayttan devam ettiriliyor[/cyan]"
                     )
 
                 async with session.get(url, timeout=timeout, headers=headers) as response:
@@ -158,7 +158,7 @@ async def download_file(
                 final_size = temp_path.stat().st_size
                 if expected_size > 0 and final_size != expected_size:
                     raise ValueError(
-                        f"Size mismatch: expected {expected_size:,}, got {final_size:,}"
+                        f"Boyut uyuşmuyor: beklenen {expected_size:,}, alınan {final_size:,}"
                     )
 
                 # Atomic rename after successful download
@@ -166,13 +166,13 @@ async def download_file(
 
                 # Validate blake3 checksum if provided
                 if expected_b3sum:
-                    progress.update(task_id, description=f"🔍 {output_path.name} (verifying)")
+                    progress.update(task_id, description=f"🔍 {output_path.name} (doğrulanıyor)")
                     actual_b3sum = compute_blake3(output_path)
                     if actual_b3sum != expected_b3sum:
                         # Checksum mismatch, remove file and fail
                         output_path.unlink()
                         raise ValueError(
-                            f"Blake3 checksum mismatch: expected {expected_b3sum}, got {actual_b3sum}"
+                            f"Blake3 sağlama toplamı uyuşmuyor: beklenen {expected_b3sum}, alınan {actual_b3sum}"
                         )
 
                 # Hide progress task and log completion
@@ -189,11 +189,11 @@ async def download_file(
                     wait_time = min(2 ** (attempt + 1), 60)  # Exponential backoff, max 60s
                     progress.update(
                         task_id,
-                        description=f"⚠ {output_path.name} (retry {attempt + 1}/{retry_count})",
+                        description=f"⚠ {output_path.name} (yeniden deneme {attempt + 1}/{retry_count})",
                     )
                     console.print(
-                        f"[yellow]⚠ {output_path.name}: Connection interrupted at "
-                        f"{downloaded:,} bytes - resuming in {wait_time}s...[/yellow]"
+                        f"[yellow]⚠ {output_path.name}: Bağlantı kesildi, inen: "
+                        f"{downloaded:,} bayt - {wait_time} sn içinde devam edilecek...[/yellow]"
                     )
                     await asyncio.sleep(wait_time)
                     # Don't delete temp file - we'll resume from it
@@ -206,7 +206,7 @@ async def download_file(
                         )
                     # Keep temp file for manual resume on next run
                     console.print(
-                        f"[yellow]Partial download saved: {temp_path} ({downloaded:,} bytes)[/yellow]"
+                        f"[yellow]Kısmi indirme kaydedildi: {temp_path} ({downloaded:,} bayt)[/yellow]"
                     )
                     return False
 
@@ -216,10 +216,10 @@ async def download_file(
                     wait_time = min(2 ** (attempt + 1), 60)
                     progress.update(
                         task_id,
-                        description=f"⚠ {output_path.name} (retry {attempt + 1}/{retry_count})",
+                        description=f"⚠ {output_path.name} (yeniden deneme {attempt + 1}/{retry_count})",
                     )
                     console.print(
-                        f"[yellow]⚠ {output_path.name}: {type(e).__name__} - retrying in {wait_time}s...[/yellow]"
+                        f"[yellow]⚠ {output_path.name}: {type(e).__name__} - {wait_time} sn içinde yeniden denenecek...[/yellow]"
                     )
                     await asyncio.sleep(wait_time)
                 else:
@@ -231,7 +231,7 @@ async def download_file(
                         )
                     if temp_path.exists() and downloaded > 0:
                         console.print(
-                            f"[yellow]Partial download saved: {temp_path} ({downloaded:,} bytes)[/yellow]"
+                            f"[yellow]Kısmi indirme kaydedildi: {temp_path} ({downloaded:,} bayt)[/yellow]"
                         )
                     return False
 
@@ -241,10 +241,10 @@ async def download_file(
                     wait_time = min(2 ** (attempt + 1), 60)
                     progress.update(
                         task_id,
-                        description=f"⚠ {output_path.name} (retry {attempt + 1}/{retry_count})",
+                        description=f"⚠ {output_path.name} (yeniden deneme {attempt + 1}/{retry_count})",
                     )
                     console.print(
-                        f"[yellow]⚠ {output_path.name}: {e} - retrying...[/yellow]"
+                        f"[yellow]⚠ {output_path.name}: {e} - yeniden deneniyor...[/yellow]"
                     )
                     # Delete temp/output file to force fresh download
                     if temp_path.exists():
@@ -265,10 +265,10 @@ async def download_file(
                     wait_time = min(2 ** (attempt + 1), 60)
                     progress.update(
                         task_id,
-                        description=f"⚠ {output_path.name} (retry {attempt + 1}/{retry_count})",
+                        description=f"⚠ {output_path.name} (yeniden deneme {attempt + 1}/{retry_count})",
                     )
                     console.print(
-                        f"[yellow]⚠ {output_path.name}: {type(e).__name__} - retrying...[/yellow]"
+                        f"[yellow]⚠ {output_path.name}: {type(e).__name__} - yeniden deneniyor...[/yellow]"
                     )
                     await asyncio.sleep(wait_time)
                 else:
@@ -326,7 +326,7 @@ async def download_all_files(
         if resume and temp_path.exists():
             partial_size = temp_path.stat().st_size
             console.print(
-                f"[cyan]↻ Found partial download: {filename} ({partial_size:,} / {expected_size:,} bytes)[/cyan]"
+                f"[cyan]↻ Kısmi indirme bulundu: {filename} ({partial_size:,} / {expected_size:,} bayt)[/cyan]"
             )
             downloads.append((url, output_path, expected_b3sum, expected_size))
             continue
@@ -344,33 +344,33 @@ async def download_all_files(
                         # File is valid, skip
                         skipped += 1
                         console.print(
-                            f"[dim]⊙ Skipping {filename} (verified: {local_size:,} bytes, blake3 OK)[/dim]"
+                            f"[dim]⊙ {filename} atlanıyor (doğrulandı: {local_size:,} bayt, blake3 tamam)[/dim]"
                         )
                         continue
                     else:
                         # Blake3 mismatch, re-download
                         mismatches += 1
                         console.print(
-                            f"[yellow]⚠ Re-downloading {filename} (blake3 mismatch)[/yellow]"
+                            f"[yellow]⚠ {filename} yeniden indiriliyor (blake3 uyuşmuyor)[/yellow]"
                         )
                 else:
                     # No blake3 in manifest, just trust size
                     skipped += 1
                     console.print(
-                        f"[dim]⊙ Skipping {filename} (size matches: {local_size:,} bytes)[/dim]"
+                        f"[dim]⊙ {filename} atlanıyor (boyut eşleşiyor: {local_size:,} bayt)[/dim]"
                     )
                     continue
             else:
                 # Size mismatch, re-download
                 mismatches += 1
                 console.print(
-                    f"[yellow]⚠ Re-downloading {filename} (size mismatch: local={local_size:,}, expected={expected_size:,})[/yellow]"
+                    f"[yellow]⚠ {filename} yeniden indiriliyor (boyut uyuşmuyor: yerel={local_size:,}, beklenen={expected_size:,})[/yellow]"
                 )
 
         downloads.append((url, output_path, expected_b3sum, expected_size))
 
     if mismatches > 0:
-        console.print(f"[yellow]Found {mismatches} file(s) with mismatches[/yellow]\n")
+        console.print(f"[yellow]Uyuşmazlık bulunan dosya sayısı: {mismatches}[/yellow]\n")
 
     if not downloads:
         return 0, 0, skipped
@@ -397,7 +397,7 @@ async def download_all_files(
 
     # Create overall progress task
     overall_task = overall_progress.add_task(
-        f"[cyan]Overall: 0/{len(downloads)} files",
+        f"[cyan]Genel: 0/{len(downloads)} dosya",
         total=len(downloads),
     )
 
@@ -410,12 +410,12 @@ async def download_all_files(
         overall_progress.advance(overall_task, 1)
         overall_progress.update(
             overall_task,
-            description=f"[cyan]Overall: {completed_count['value']}/{len(downloads)} files",
+            description=f"[cyan]Genel: {completed_count['value']}/{len(downloads)} dosya",
         )
         if success:
-            console.print(f"[green]✓ Downloaded: {filename}[/green]")
+            console.print(f"[green]✓ İndirildi: {filename}[/green]")
         else:
-            console.print(f"[red]✗ Failed: {filename}[/red]")
+            console.print(f"[red]✗ Başarısız: {filename}[/red]")
 
     # Combine progress displays
     progress_group = Group(overall_progress, file_progress)
@@ -491,24 +491,24 @@ def cmd_download(args: argparse.Namespace) -> None:
     if output_dir.exists():
         if not output_dir.is_dir():
             console.print(
-                f"[red]Error: {args.output} exists and is not a directory[/red]"
+                f"[red]Hata: {args.output} mevcut ve bir dizin değil[/red]"
             )
             sys.exit(1)
         if not (args.resume or args.force) and list(output_dir.iterdir()):
             console.print(
-                f"[red]Error: {args.output} is not empty. Use --resume or --force[/red]"
+                f"[red]Hata: {args.output} boş değil. --resume veya --force kullanın[/red]"
             )
             sys.exit(1)
     else:
         output_dir.mkdir(parents=True, exist_ok=True)
 
     # Fetch manifest
-    console.print(f"[cyan]Fetching manifest from {MANIFEST_URL}...[/cyan]")
+    console.print(f"[cyan]Manifest şu adresten alınıyor: {MANIFEST_URL}...[/cyan]")
 
     try:
         manifest = asyncio.run(fetch_manifest())
     except Exception as e:
-        console.print(f"[red]Error fetching manifest: {e}[/red]")
+        console.print(f"[red]Manifest alınırken hata oluştu: {e}[/red]")
         sys.exit(1)
 
     # Extract version and resources
@@ -516,25 +516,25 @@ def cmd_download(args: argparse.Namespace) -> None:
         version = manifest["dataset"]["version"]
         resources = manifest["dataset"]["resources"]
     except KeyError as e:
-        console.print(f"[red]Error: Invalid manifest format (missing {e})[/red]")
+        console.print(f"[red]Hata: Geçersiz manifest biçimi (eksik: {e})[/red]")
         sys.exit(1)
 
-    console.print(f"[green]Found {len(resources)} files in manifest[/green]")
-    console.print(f"[cyan]Dataset version: {version}[/cyan]")
+    console.print(f"[green]Manifestte {len(resources)} dosya bulundu[/green]")
+    console.print(f"[cyan]Veri kümesi sürümü: {version}[/cyan]")
 
     # Dry run mode
     if args.dry_run:
-        console.print("\n[yellow]Dry run - files to download:[/yellow]")
+        console.print("\n[yellow]Deneme çalıştırması - indirilecek dosyalar:[/yellow]")
         for i, resource in enumerate(resources, 1):
             path = resource["path"]
             filename = Path(path).name
-            description = resource.get("description", "No description")
+            description = resource.get("description", "Açıklama yok")
             console.print(f"  {i}. {filename}")
             console.print(f"     {description}")
         return
 
     # Perform download
-    console.print(f"\n[cyan]Starting download with {args.workers} workers...[/cyan]\n")
+    console.print(f"\n[cyan]İndirme {args.workers} eşzamanlı işçiyle başlatılıyor...[/cyan]\n")
 
     successful, failed, skipped = asyncio.run(
         download_all_files(
@@ -544,14 +544,14 @@ def cmd_download(args: argparse.Namespace) -> None:
 
     # Display summary
     console.print()
-    console.print("[bold]Download Summary:[/bold]")
-    console.print(f"  [green]Successful: {successful}[/green]")
+    console.print("[bold]İndirme Özeti:[/bold]")
+    console.print(f"  [green]Başarılı: {successful}[/green]")
     if failed > 0:
-        console.print(f"  [red]Failed: {failed}[/red]")
+        console.print(f"  [red]Başarısız: {failed}[/red]")
     if skipped > 0:
-        console.print(f"  [yellow]Skipped: {skipped}[/yellow]")
-    console.print(f"  [cyan]Total: {len(resources)}[/cyan]")
-    console.print(f"\n[green]Files saved to: {output_dir.absolute() / version}[/green]")
+        console.print(f"  [yellow]Atlanan: {skipped}[/yellow]")
+    console.print(f"  [cyan]Toplam: {len(resources)}[/cyan]")
+    console.print(f"\n[green]Dosyaların kaydedildiği yer: {output_dir.absolute() / version}[/green]")
 
     # Exit with error code if any downloads failed
     if failed > 0:

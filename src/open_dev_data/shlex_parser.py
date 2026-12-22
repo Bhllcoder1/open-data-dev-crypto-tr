@@ -50,7 +50,7 @@ def split(line: str) -> list[str]:
                 i += 1
 
             if i >= line_len:
-                raise ValueError("Unterminated quote")
+                raise ValueError("Kapatılmamış tırnak")
 
             tokens.append("".join(token_chars))
             i += 1  # Skip closing quote

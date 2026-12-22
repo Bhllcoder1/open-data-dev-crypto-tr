@@ -18,42 +18,42 @@ def default_migrations_path() -> str:
 
 def print_usage() -> None:
     """Print usage information."""
-    print("""Usage: ce [-h | --help] <command> [<args>]
+    print("""Kullanım: ce [-h | --help] <komut> [<argümanlar>]
 
-Commands:
-  validate                 Validate all of the migrations
-      -r, --root DIR       The directory containing the migrations file (default ./migrations)
+Komutlar:
+  validate                 Tüm migration'ları doğrular
+      -r, --root DIR       Migration dosyalarını içeren dizin (varsayılan ./migrations)
 
-  export                   Export the taxonomy to a json file
-      -r, --root DIR       The directory containing the migrations file (default ./migrations)
-      -e, --ecosystem STR  The name of an ecosystem if you only want to export one
-      -m, --max-date STR   The maximum date to run migrations until.
-                           One can export the taxonomy state at specific past dates with this param.
-      <output>             The output file
+  export                   Taksonomiyi bir json dosyasına aktarır
+      -r, --root DIR       Migration dosyalarını içeren dizin (varsayılan ./migrations)
+      -e, --ecosystem STR  Yalnızca tek bir ekosistemi aktarmak istiyorsanız adı
+      -m, --max-date STR   Migration'ların çalıştırılacağı en son tarih.
+                           Bu parametreyle taksonominin geçmiş bir tarihteki durumu aktarılabilir.
+      <çıktı>              Çıktı dosyası
 
-  download                 Download parquet files from manifest
-      -o, --output DIR     Output directory for downloaded files (required)
-      -w, --workers NUM    Number of concurrent downloads (default: 4)
-      --retry NUM          Number of retry attempts per file (default: 5)
-      --dry-run            Preview downloads without executing
-      --resume             Skip files that already exist
-      --force              Overwrite existing files
+  download                 Manifestteki parquet dosyalarını indirir
+      -o, --output DIR     İndirilen dosyaların yazılacağı dizin (zorunlu)
+      -w, --workers NUM    Eşzamanlı indirme sayısı (varsayılan: 4)
+      --retry NUM          Dosya başına yeniden deneme sayısı (varsayılan: 5)
+      --dry-run            İndirmeden önizleme yapar
+      --resume             Zaten mevcut olan dosyaları atlar
+      --force              Mevcut dosyaların üzerine yazar
 
-  duckify                  Import parquet files into DuckDB database
-      -i, --input DIR      Input directory containing parquet files (required)
-      -o, --output FILE    Output DuckDB database file path (required)
-      --table-prefix STR   Prefix to add to all table names
-      --overwrite          Overwrite database if it exists
-      --show-schema        Print table schemas after creation
+  duckify                  Parquet dosyalarını DuckDB veritabanına aktarır
+      -i, --input DIR      Parquet dosyalarını içeren girdi dizini (zorunlu)
+      -o, --output FILE    Çıktı DuckDB veritabanı dosyasının yolu (zorunlu)
+      --table-prefix STR   Tüm tablo adlarına eklenecek ön ek
+      --overwrite          Veritabanı mevcutsa üzerine yazar
+      --show-schema        Oluşturduktan sonra tablo şemalarını yazdırır
 
-  tui                      Open an interactive SQL interface to explore Open Dev Data
-      --lite               Download only core files for lightweight exploration
-      --refresh            Force re-download of cached files
-      --clear-cache        Clear cache and exit (doesn't open TUI)
-      --db FILE            Path to an existing DuckDB file to open directly
+  tui                      Open Dev Data'yı incelemek için etkileşimli bir SQL arayüzü açar
+      --lite               Hafif bir inceleme için yalnızca temel dosyaları indirir
+      --refresh            Önbellekteki dosyaları yeniden indirmeye zorlar
+      --clear-cache        Önbelleği temizleyip çıkar (TUI açılmaz)
+      --db FILE            Doğrudan açılacak mevcut bir DuckDB dosyasının yolu
 
-  help                     Show this help message
-  version                  Show program version
+  help                     Bu yardım mesajını gösterir
+  version                  Program sürümünü gösterir
 """)
 
 
@@ -78,16 +78,16 @@ def cmd_validate(args: argparse.Namespace) -> None:
     magenta = "\x1b[35m"
     reset = "\x1b[0m"
 
-    print(f"{magenta}┃{reset} {stats.migration_count:<6} Migrations")
-    print(f"{magenta}┃{reset} {stats.eco_count:<6} Ecosystems")
-    print(f"{magenta}┃{reset} {stats.repo_count:<6} Repos")
-    print(f"{magenta}┃{reset} {stats.tag_count:<6} Tags")
+    print(f"{magenta}┃{reset} {stats.migration_count:<6} Migration")
+    print(f"{magenta}┃{reset} {stats.eco_count:<6} Ekosistem")
+    print(f"{magenta}┃{reset} {stats.repo_count:<6} Depo")
+    print(f"{magenta}┃{reset} {stats.tag_count:<6} Etiket")
 
 
 def cmd_export(args: argparse.Namespace) -> None:
     """Execute the export command."""
     if not args.output:
-        print("Please specify an output path for export\n", file=sys.stderr)
+        print("Lütfen dışa aktarma için bir çıktı yolu belirtin\n", file=sys.stderr)
         print_usage()
         sys.exit(1)
 
@@ -102,50 +102,54 @@ def cmd_export(args: argparse.Namespace) -> None:
     try:
         tax.export_json(args.output, args.ecosystem)
     except taxonomy.InvalidEcosystem as e:
-        print(f"Error: {e}", file=sys.stderr)
+        print(f"Hata: {e}", file=sys.stderr)
         sys.exit(1)
 
 
 def main() -> None:
     """Main entry point for the CLI."""
+    # Turkish letters are missing from some Windows console code pages
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(
-        description="Crypto Ecosystems Taxonomy Tool", add_help=False
+        description="Crypto Ecosystems Taksonomi Aracı", add_help=False
     )
 
     # Add global help
-    parser.add_argument("-h", "--help", action="store_true", help="Show help message")
+    parser.add_argument("-h", "--help", action="store_true", help="Yardım mesajını göster")
 
     # Add subparsers for commands
-    subparsers = parser.add_subparsers(dest="command", help="Available commands")
+    subparsers = parser.add_subparsers(dest="command", help="Kullanılabilir komutlar")
 
     # Validate command
     validate_parser = subparsers.add_parser("validate", add_help=False)
     validate_parser.add_argument(
-        "-h", "--help", action="store_true", help="Show help for validate"
+        "-h", "--help", action="store_true", help="validate için yardımı göster"
     )
     validate_parser.add_argument(
-        "-r", "--root", type=str, help="Directory containing migrations"
+        "-r", "--root", type=str, help="Migration'ları içeren dizin"
     )
 
     # Export command
     export_parser = subparsers.add_parser("export", add_help=False)
     export_parser.add_argument(
-        "-h", "--help", action="store_true", help="Show help for export"
+        "-h", "--help", action="store_true", help="export için yardımı göster"
     )
     export_parser.add_argument(
-        "-r", "--root", type=str, help="Directory containing migrations"
+        "-r", "--root", type=str, help="Migration'ları içeren dizin"
     )
     export_parser.add_argument(
-        "-e", "--ecosystem", type=str, help="Export only this ecosystem"
+        "-e", "--ecosystem", type=str, help="Yalnızca bu ekosistemi aktar"
     )
     export_parser.add_argument(
         "-m",
         "--max-date",
         type=str,
         dest="max_date",
-        help="Maximum date for migrations",
+        help="Migration'lar için en son tarih",
     )
-    export_parser.add_argument("output", nargs="?", help="Output file path")
+    export_parser.add_argument("output", nargs="?", help="Çıktı dosyasının yolu")
 
     # Help command
     subparsers.add_parser("help", add_help=False)
@@ -156,42 +160,42 @@ def main() -> None:
     # Download command
     download_parser = subparsers.add_parser("download", add_help=False)
     download_parser.add_argument(
-        "-h", "--help", action="store_true", help="Show help for download"
+        "-h", "--help", action="store_true", help="download için yardımı göster"
     )
     download_parser.add_argument(
         "-o",
         "--output",
         type=str,
         required=False,
-        help="Output directory for downloaded files",
+        help="İndirilen dosyalar için çıktı dizini",
     )
     download_parser.add_argument(
         "-w",
         "--workers",
         type=int,
         default=4,
-        help="Number of concurrent downloads (default: 4)",
+        help="Eşzamanlı indirme sayısı (varsayılan: 4)",
     )
     download_parser.add_argument(
         "--retry",
         type=int,
         default=5,
-        help="Number of retry attempts per file (default: 5)",
+        help="Dosya başına yeniden deneme sayısı (varsayılan: 5)",
     )
     download_parser.add_argument(
-        "--dry-run", action="store_true", help="Preview downloads without executing"
+        "--dry-run", action="store_true", help="İndirmeden önizleme yap"
     )
     download_parser.add_argument(
-        "--resume", action="store_true", help="Skip files that already exist"
+        "--resume", action="store_true", help="Zaten mevcut olan dosyaları atla"
     )
     download_parser.add_argument(
-        "--force", action="store_true", help="Overwrite existing files"
+        "--force", action="store_true", help="Mevcut dosyaların üzerine yaz"
     )
 
     # Duckify command
     duckify_parser = subparsers.add_parser("duckify", add_help=False)
     duckify_parser.add_argument(
-        "-h", "--help", action="store_true", help="Show help for duckify"
+        "-h", "--help", action="store_true", help="duckify için yardımı göster"
     )
     duckify_parser.add_argument(
         "-i",
@@ -199,48 +203,48 @@ def main() -> None:
         type=str,
         required=False,
         dest="input_dir",
-        help="Input directory containing parquet files",
+        help="Parquet dosyalarını içeren girdi dizini",
     )
     duckify_parser.add_argument(
         "-o",
         "--output",
         type=str,
         required=False,
-        help="Output DuckDB database file path",
+        help="Çıktı DuckDB veritabanı dosyasının yolu",
     )
     duckify_parser.add_argument(
-        "--table-prefix", type=str, default="", help="Prefix to add to all table names"
+        "--table-prefix", type=str, default="", help="Tüm tablo adlarına eklenecek ön ek"
     )
     duckify_parser.add_argument(
-        "--overwrite", action="store_true", help="Overwrite database if it exists"
+        "--overwrite", action="store_true", help="Veritabanı mevcutsa üzerine yaz"
     )
     duckify_parser.add_argument(
-        "--show-schema", action="store_true", help="Print table schemas after creation"
+        "--show-schema", action="store_true", help="Oluşturduktan sonra tablo şemalarını yazdır"
     )
 
     # TUI command
     tui_parser = subparsers.add_parser("tui", add_help=False)
     tui_parser.add_argument(
-        "-h", "--help", action="store_true", help="Show help for tui"
+        "-h", "--help", action="store_true", help="tui için yardımı göster"
     )
     tui_parser.add_argument(
         "--lite",
         action="store_true",
-        help="Download only core files for lightweight exploration",
+        help="Hafif bir inceleme için yalnızca temel dosyaları indir",
     )
     tui_parser.add_argument(
-        "--refresh", action="store_true", help="Force re-download of cached files"
+        "--refresh", action="store_true", help="Önbellekteki dosyaları yeniden indirmeye zorla"
     )
     tui_parser.add_argument(
         "--clear-cache",
         action="store_true",
-        help="Clear cache and exit (doesn't open TUI)",
+        help="Önbelleği temizleyip çık (TUI açılmaz)",
     )
     tui_parser.add_argument(
         "--db",
         type=Path,
         default=None,
-        help="Path to an existing DuckDB file to open directly",
+        help="Doğrudan açılacak mevcut bir DuckDB dosyasının yolu",
     )
 
     # Parse arguments

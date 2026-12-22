@@ -155,7 +155,7 @@ async def download_lite_dataset(files_to_download: List[str], version: str) -> b
     try:
         manifest = await fetch_manifest()
     except Exception as e:
-        console.print(f"[red]✗ Failed to fetch manifest: {e}[/red]")
+        console.print(f"[red]✗ Manifest alınamadı: {e}[/red]")
         return False
 
     # Filter resources to only lite files
@@ -170,7 +170,7 @@ async def download_lite_dataset(files_to_download: List[str], version: str) -> b
             resources_to_download.append(resources_by_name[filename])
 
     if not resources_to_download:
-        console.print("[yellow]No files to download[/yellow]")
+        console.print("[yellow]İndirilecek dosya yok[/yellow]")
         return True
 
     # Create progress displays
@@ -194,7 +194,7 @@ async def download_lite_dataset(files_to_download: List[str], version: str) -> b
 
     # Create panel with progress
     title_panel = Panel(
-        "[bold cyan]Open Dev Data[/bold cyan]\n[dim]Downloading Lite Dataset[/dim]",
+        "[bold cyan]Open Dev Data[/bold cyan]\n[dim]Lite veri kümesi indiriliyor[/dim]",
         border_style="cyan",
     )
 
@@ -217,7 +217,7 @@ async def download_lite_dataset(files_to_download: List[str], version: str) -> b
     # Start download with live display
     with Live(progress_group, console=console, refresh_per_second=10):
         overall_task = overall_progress.add_task(
-            f"Overall: 0/{len(resources_to_download)} files",
+            f"Genel: 0/{len(resources_to_download)} dosya",
             total=len(resources_to_download),
         )
 
@@ -226,7 +226,7 @@ async def download_lite_dataset(files_to_download: List[str], version: str) -> b
             overall_progress.advance(overall_task, 1)
             overall_progress.update(
                 overall_task,
-                description=f"Overall: {completed_count['value']}/{len(resources_to_download)} files",
+                description=f"Genel: {completed_count['value']}/{len(resources_to_download)} dosya",
             )
             if success:
                 completed_files.append(filename)
@@ -282,10 +282,10 @@ async def download_lite_dataset(files_to_download: List[str], version: str) -> b
 
     # Check if all downloads succeeded
     if failed_files:
-        console.print(f"\n[red]✗ Failed to download {len(failed_files)} file(s)[/red]")
+        console.print(f"\n[red]✗ İndirilemeyen dosya sayısı: {len(failed_files)}[/red]")
         return False
 
-    console.print(f"\n[green]✓ Downloaded {len(completed_files)} file(s)[/green]")
+    console.print(f"\n[green]✓ İndirilen dosya sayısı: {len(completed_files)}[/green]")
     return True
 
 
@@ -305,7 +305,7 @@ def import_to_duckdb(version: str) -> bool:
 
     if not version_dir.exists():
         console.print(
-            f"[red]✗ No cached parquet files found for version {version}[/red]"
+            f"[red]✗ {version} sürümü için önbellekte parquet dosyası bulunamadı[/red]"
         )
         return False
 
@@ -313,7 +313,7 @@ def import_to_duckdb(version: str) -> bool:
     if db_path.exists():
         db_path.unlink()
 
-    console.print("\n[cyan]Importing parquet files into DuckDB...[/cyan]")
+    console.print("\n[cyan]Parquet dosyaları DuckDB'ye aktarılıyor...[/cyan]")
 
     # Connect to database
     conn = duckdb.connect(str(db_path))
@@ -332,7 +332,7 @@ def import_to_duckdb(version: str) -> bool:
             count_result = conn.execute(f"SELECT COUNT(*) FROM {table_name}").fetchone()
             count = count_result[0] if count_result else 0
 
-            console.print(f"[green]✓ {table_name}[/green] ({count:,} rows)")
+            console.print(f"[green]✓ {table_name}[/green] ({count:,} satır)")
             imported += 1
         except Exception as e:
             console.print(f"[red]✗ {parquet_file.name}: {e}[/red]")
@@ -341,10 +341,10 @@ def import_to_duckdb(version: str) -> bool:
     conn.close()
 
     if failed > 0:
-        console.print(f"\n[red]✗ Failed to import {failed} file(s)[/red]")
+        console.print(f"\n[red]✗ İçe aktarılamayan dosya sayısı: {failed}[/red]")
         return False
 
-    console.print(f"\n[green]✓ Imported {imported} table(s) to {db_path}[/green]")
+    console.print(f"\n[green]✓ İçe aktarılan tablo sayısı: {imported}, hedef: {db_path}[/green]")
     return True
 
 
@@ -359,11 +359,11 @@ def launch_harlequin(db_path: Path | None = None) -> None:
         db_path = cache_dir / "data.duckdb"
 
     if not db_path.exists():
-        console.print(f"[red]✗ Database not found: {db_path}[/red]")
+        console.print(f"[red]✗ Veritabanı bulunamadı: {db_path}[/red]")
         return
 
-    console.print(f"\n[cyan]Launching Harlequin...[/cyan]")
-    console.print(f"[dim]Database: {db_path}[/dim]\n")
+    console.print(f"\n[cyan]Harlequin başlatılıyor...[/cyan]")
+    console.print(f"[dim]Veritabanı: {db_path}[/dim]\n")
 
     # Launch harlequin using the library
     try:
@@ -372,9 +372,9 @@ def launch_harlequin(db_path: Path | None = None) -> None:
         adapter_cls = adapters.get("duckdb")
 
         if adapter_cls is None:
-            console.print("[red]✗ DuckDB adapter not found[/red]")
+            console.print("[red]✗ DuckDB bağdaştırıcısı bulunamadı[/red]")
             console.print(
-                "[yellow]The DuckDB adapter should be available with harlequin[/yellow]"
+                "[yellow]DuckDB bağdaştırıcısının harlequin ile birlikte gelmesi gerekir[/yellow]"
             )
             sys.exit(1)
 
@@ -385,8 +385,8 @@ def launch_harlequin(db_path: Path | None = None) -> None:
         app = Harlequin(adapter=adapter_instance)
         app.run()
     except Exception as e:
-        console.print(f"[red]✗ Failed to launch Harlequin: {e}[/red]")
-        console.print("[yellow]Make sure harlequin is properly installed[/yellow]")
+        console.print(f"[red]✗ Harlequin başlatılamadı: {e}[/red]")
+        console.print("[yellow]harlequin'in düzgün kurulduğundan emin olun[/yellow]")
         sys.exit(1)
 
 
@@ -395,7 +395,7 @@ def clear_cache_dir() -> None:
     cache_dir = get_cache_dir()
 
     if not cache_dir.exists():
-        console.print("[yellow]Cache directory does not exist[/yellow]")
+        console.print("[yellow]Önbellek dizini mevcut değil[/yellow]")
         return
 
     # Calculate cache size and file count
@@ -418,9 +418,9 @@ def clear_cache_dir() -> None:
         size_str = f"{size_mb:.1f} MB"
 
     console.print(
-        f"[green]✓ Cleared {file_count} file(s) ({size_str}) from cache[/green]"
+        f"[green]✓ Önbellekten silinen dosya sayısı: {file_count} ({size_str})[/green]"
     )
-    console.print(f"[dim]Cache directory: {cache_dir}[/dim]")
+    console.print(f"[dim]Önbellek dizini: {cache_dir}[/dim]")
 
 
 def cmd_tui(args: argparse.Namespace) -> None:
@@ -439,9 +439,9 @@ def cmd_tui(args: argparse.Namespace) -> None:
     # Require either --lite or --db
     if not args.lite:
         console.print(
-            "[red]Error: Either --lite or --db must be specified.[/red]\n"
-            "Use --lite to download and cache the lite dataset,\n"
-            "or --db <path> to open an existing DuckDB file."
+            "[red]Hata: --lite veya --db belirtilmelidir.[/red]\n"
+            "Lite veri kümesini indirip önbelleğe almak için --lite,\n"
+            "mevcut bir DuckDB dosyasını açmak için --db <path> kullanın."
         )
         sys.exit(1)
 
@@ -453,36 +453,36 @@ def cmd_tui(args: argparse.Namespace) -> None:
 
     # Check cache validity
     if not args.refresh:
-        console.print("[cyan]Checking cache...[/cyan]")
+        console.print("[cyan]Önbellek denetleniyor...[/cyan]")
         cache_valid, files_to_download, version = asyncio.run(
             validate_cache(files_to_work_with)
         )
 
         if cache_valid:
             metadata = load_metadata()
-            downloaded_at = metadata.get("downloaded_at", "unknown")
+            downloaded_at = metadata.get("downloaded_at", "bilinmiyor")
             dataset_version = metadata.get("version", version)
             console.print(
-                f"[green]✓ Using cached data from {cache_dir}[/green]\n"
-                f"[cyan]Version: {dataset_version}[/cyan]\n"
-                f"[dim]Downloaded: {downloaded_at}[/dim]\n"
+                f"[green]✓ Önbellekteki veriler kullanılıyor: {cache_dir}[/green]\n"
+                f"[cyan]Sürüm: {dataset_version}[/cyan]\n"
+                f"[dim]İndirilme zamanı: {downloaded_at}[/dim]\n"
             )
             # Import to DuckDB before launching
             success = import_to_duckdb(version)
             if not success:
-                console.print("[red]✗ Import failed. Exiting.[/red]")
+                console.print("[red]✗ İçe aktarma başarısız. Çıkılıyor.[/red]")
                 return
             # Skip download, go straight to launching Harlequin
             launch_harlequin()
             return
         else:
             console.print(
-                f"[yellow]⚠ Cache invalid or incomplete. "
-                f"Downloading {len(files_to_download)} file(s)...[/yellow]\n"
+                f"[yellow]⚠ Önbellek geçersiz veya eksik. "
+                f"İndirilecek dosya sayısı: {len(files_to_download)}...[/yellow]\n"
             )
     else:
         # Force refresh - clear cache and download all files
-        console.print("[cyan]Refreshing cache...[/cyan]")
+        console.print("[cyan]Önbellek yenileniyor...[/cyan]")
         parquet_dir = cache_dir / "parquet"
         if parquet_dir.exists():
             shutil.rmtree(parquet_dir)
@@ -492,21 +492,21 @@ def cmd_tui(args: argparse.Namespace) -> None:
             manifest = asyncio.run(fetch_manifest())
             version = manifest["dataset"]["version"]
         except Exception as e:
-            console.print(f"[red]✗ Failed to fetch manifest: {e}[/red]")
+            console.print(f"[red]✗ Manifest alınamadı: {e}[/red]")
             return
 
     # Download files
     success = asyncio.run(download_lite_dataset(files_to_download, version))
 
     if not success:
-        console.print("[red]✗ Download failed. Exiting.[/red]")
+        console.print("[red]✗ İndirme başarısız. Çıkılıyor.[/red]")
         return
 
     # Import to DuckDB
     success = import_to_duckdb(version)
 
     if not success:
-        console.print("[red]✗ Import failed. Exiting.[/red]")
+        console.print("[red]✗ İçe aktarma başarısız. Çıkılıyor.[/red]")
         return
 
     # Launch Harlequin

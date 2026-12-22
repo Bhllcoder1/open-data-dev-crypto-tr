@@ -1,12 +1,19 @@
 <h3 align="center">
 <img width="442" height="143" alt="open_dev_data" src="https://github.com/user-attachments/assets/a0f386d3-eee5-4125-853b-59c50730e917" />
 </h3>
-Open Dev Data is a taxonomy of open source blockchain, web3, cryptocurrency, and decentralized ecosystems and their code repositories.  This dataset is not complete, and hopefully it never will be as there are new ecosystems and repositories created every day.
+
+# Open Dev Data Crypto TR
+
+> Unofficial Turkish edition of Open Dev Data by Electric Capital, for people who cannot find resources in Turkish. Not prepared or approved by Electric Capital.
+>
+> Verileri değiştiren katkılarınızı https://github.com/electric-capital/open-dev-data adresine gönderin.
+
+Open Dev Data; açık kaynaklı blockchain, web3, kripto para ve merkeziyetsiz ekosistemler ile bunların kod depolarından (repository) oluşan bir taksonomidir, yani bir sınıflandırmadır.  Bu veri seti tamamlanmış değildir ve umarız hiçbir zaman da tamamlanmaz, çünkü her gün yeni ekosistemler ve depolar oluşturuluyor.
 
 ## How to use this taxonomy
-The taxonomy can be used to generate the set of crypto ecosystems, their corresponding sub ecosystems, and repositories at a particular time.
+Taksonomiyi kullanarak belirli bir andaki kripto ekosistemlerini, bunlara karşılık gelen alt ekosistemleri ve depoları üretebilirsiniz.
 ### 🖼️ GUI Mode
-You can use the taxonomy viewer at [Open Dev Data](https://opendevdata.org).  Here you can query for ecosystems and repos as well as export all of the repos for specific ecosystems.
+Taksonomi görüntüleyicisini [Open Dev Data](https://opendevdata.org) adresinde kullanabilirsiniz.  Burada ekosistemleri ve depoları sorgulayabilir, ayrıca belirli ekosistemlere ait tüm depoları dışa aktarabilirsiniz.
 <div align="center">
 <img width="800" alt="image" src="https://github.com/user-attachments/assets/8003fa92-6874-42d8-a398-7b1741964498" />
 </div>
@@ -15,29 +22,29 @@ You can use the taxonomy viewer at [Open Dev Data](https://opendevdata.org).  He
 
 ## Installation
 
-The easiest way to use the CLI tools is with `uvx` (no installation required):
+CLI (komut satırı) araçlarını kullanmanın en kolay yolu `uvx` kullanmaktır (kurulum gerekmez):
 
 ```bash
 # Run directly with uvx (downloads and runs the latest version)
-uvx open-dev-data --help
+uvx --from git+https://github.com/Bhllcoder1/open-dev-data-tr open-dev-data --help
 ```
 
-Or install with `uv`:
+Ya da `uv` ile kurun:
 
 ```bash
 # Install with uv
-uv tool install open-dev-data
+uv tool install git+https://github.com/Bhllcoder1/open-dev-data-tr
 
 # Run after installation
 open-dev-data --help
 ```
 
-Alternatively, install from source:
+Alternatif olarak kaynak koddan kurabilirsiniz:
 
 ```bash
 # Clone the repository
-git clone https://github.com/electric-capital/open-dev-data.git
-cd open-dev-data
+git clone https://github.com/Bhllcoder1/open-dev-data-tr.git
+cd open-dev-data-tr
 
 # Install with uv
 uv sync
@@ -51,14 +58,14 @@ uv run open-dev-data --help
 ### Taxonomy Commands
 
 #### Validate
-Validate all migrations in the taxonomy:
+Taksonomideki tüm migration'ları (değişiklik dosyalarını) doğrulayın:
 ```bash
 open-dev-data validate
 open-dev-data validate -r ./migrations  # Specify custom migrations directory
 ```
 
 #### Export
-Export the taxonomy to JSON format:
+Taksonomiyi JSON biçiminde dışa aktarın:
 ```bash
 # Export all ecosystems
 open-dev-data export output.jsonl
@@ -73,17 +80,17 @@ open-dev-data export -r ./migrations output.jsonl
 open-dev-data export -m 2023-12-31 output.jsonl
 ```
 
-The export format is one json entry per line like the following:
+Dışa aktarma biçiminde, aşağıdaki gibi her satırda bir JSON kaydı bulunur:
 ```json
 {"eco_name":"Bitcoin","branch":["Lightning"],"repo_url":"https://github.com/alexbosworth/balanceofsatoshis","tags":["#developer-tool"]}
 {"eco_name":"Bitcoin","branch":["Lightning"],"repo_url":"https://github.com/bottlepay/lnd","tags":[]}
 ```
-By using the branch attribute, you can see how particular repos are attributed to the parent ecosystem.
+`branch` özniteliğine bakarak belirli depoların üst ekosisteme nasıl atfedildiğini görebilirsiniz.
 
 ### Data Commands
 
 #### Download
-Download parquet files from the Open Dev Data manifest:
+Open Dev Data manifest dosyasında listelenen parquet dosyalarını indirin:
 ```bash
 # Download all files to a directory (creates version-specific subfolder)
 open-dev-data download -o ./data
@@ -95,19 +102,19 @@ open-dev-data download -o ./data -w 8
 open-dev-data download -o ./data --resume
 ```
 
-Downloads are organized by version (e.g., `./data/20251119T124952/`) and validated using blake3 checksums.
+İndirilen dosyalar sürüme göre klasörlenir (ör. `./data/20251119T124952/`) ve blake3 sağlama toplamlarıyla (checksum) doğrulanır.
 
 #### Duckify
-Import parquet files into a DuckDB database:
+Parquet dosyalarını bir DuckDB veritabanına aktarın:
 ```bash
 # Import all parquet files from a directory
 open-dev-data duckify -i ./data/20251119T124952 -o odd.duckdb
 ```
 
-DuckDB is a fantastic database product for local analytics.  Please reserve about 100GB to work with both the parquet files and duckdb.
+DuckDB, yerel analiz için harika bir veritabanı ürünüdür.  Hem parquet dosyalarıyla hem de DuckDB ile çalışmak için lütfen yaklaşık 100GB yer ayırın.
 
 #### TUI (Interactive SQL Interface)
-Launch an interactive SQL interface powered by Harlequin:
+Harlequin tabanlı etkileşimli bir SQL arayüzü başlatın:
 ```bash
 # Download lite dataset and open interactive SQL interface
 open-dev-data tui --lite
@@ -122,47 +129,47 @@ open-dev-data tui --db ./database.duckdb
 open-dev-data tui --clear-cache
 ```
 
-The TUI provides an interactive interface to explore the data with:
-- SQL query editor with syntax highlighting
-- Results viewer with sorting and filtering
-- Schema browser
-- Query history
+TUI (terminal arayüzü), verileri keşfetmeniz için şunları içeren etkileşimli bir arayüz sunar:
+- Söz dizimi vurgulamalı SQL sorgu düzenleyicisi
+- Sıralama ve filtreleme özellikli sonuç görüntüleyici
+- Şema tarayıcısı
+- Sorgu geçmişi
 
 ## Quick Start Example
 
-Here's a complete workflow to download and explore the data:
+Verileri indirip incelemek için eksiksiz bir iş akışı:
 
 ```bash
 # 1. Download the lite dataset and launch interactive SQL interface
-uvx open-dev-data tui --lite
+uvx --from git+https://github.com/Bhllcoder1/open-dev-data-tr open-dev-data tui --lite
 
 # Or, for full control:
 
 # 2. Download all parquet files
-uvx open-dev-data download -o ./data --resume
+uvx --from git+https://github.com/Bhllcoder1/open-dev-data-tr open-dev-data download -o ./data --resume
 
 # 3. Import into DuckDB
-uvx open-dev-data duckify -i ./data/20251119T124952 -o ecosystem.duckdb --show-schema
+uvx --from git+https://github.com/Bhllcoder1/open-dev-data-tr open-dev-data duckify -i ./data/20251119T124952 -o ecosystem.duckdb --show-schema
 
 # 4. Open in interactive SQL interface
-uvx open-dev-data tui --db ecosystem.duckdb
+uvx --from git+https://github.com/Bhllcoder1/open-dev-data-tr open-dev-data tui --db ecosystem.duckdb
 ```
 
 ## How to update the taxonomy
-There is a domain specific language (DSL) containing the keywords that can make changes to the taxonomy.  You specify migrations by using files of the format
+Taksonomide değişiklik yapabilen anahtar sözcükleri içeren, alana özgü bir dil (DSL) vardır.  Migration'ları şu biçimdeki dosyalarla tanımlarsınız:
 ```bash
 migrations/YYYY-MM-DDThhmmss_description_of_your_migration
 ```
 
-The datetime format is a loosely ISO8601 but without the ':' characters to make them valid files on Windows.
+Tarih-saat biçimi, gevşek anlamda ISO8601'dir; ancak dosya adları Windows'ta da geçerli olsun diye ':' karakterleri kullanılmaz.
 
-Some examples migration filenames could be:
+Örnek migration dosya adları şunlar olabilir:
 ```bash
 migrations/2009-01-03T181500_add_bitcoin
 migrations/2015-07-30T152613_add_ethereum
 ```
 
-Simply create your new migration and add changes to the taxonomy using the keywords discussed below.
+Yeni migration dosyanızı oluşturun ve aşağıda anlatılan anahtar sözcüklerle taksonomiye değişikliklerinizi ekleyin.
 
 ## Data Format
 
@@ -181,44 +188,44 @@ ecocon Bitcoin Lighting
 
 ### Dual Licensing
 
-**Open Dev Data** uses dual licensing to cover different types of content:
+**Open Dev Data**, farklı içerik türlerini kapsamak için ikili lisanslama kullanır:
 
 #### Code - MIT License
-All software code in this project is licensed under the [MIT License](LICENSE-MIT.md).
+Bu projedeki tüm yazılım kodu [MIT License](LICENSE-MIT.md) ile lisanslanmıştır.
 
-This includes:
-- All source code files (.py, .js, etc.)
-- Scripts and build configurations
-- Software libraries and modules
+Buna şunlar dahildir:
+- Tüm kaynak kod dosyaları (.py, .js vb.)
+- Betikler ve derleme yapılandırmaları
+- Yazılım kütüphaneleri ve modülleri
 
 #### Data and Documentation - CC BY 4.0
-All data, documentation, and creative works in this project are licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](LICENSE-CC-BY.md).
+Bu projedeki tüm veriler, dokümantasyon ve yaratıcı eserler [Creative Commons Attribution 4.0 International License (CC BY 4.0)](LICENSE-CC-BY.md) ile lisanslanmıştır.
 
-This includes:
-- Ecosystem taxonomy data and parquet files
-- Documentation files
-- Examples and tutorials
+Buna şunlar dahildir:
+- Ekosistem taksonomisi verileri ve parquet dosyaları
+- Dokümantasyon dosyaları
+- Örnekler ve öğretici içerikler
 
-See the full [LICENSE.md](LICENSE.md) for complete details and disclaimers.
+Tüm ayrıntılar ve sorumluluk reddi beyanları için [LICENSE.md](LICENSE.md) dosyasının tamamına bakın.
 
 ### How to Give Attribution for Open Dev Data
 
-When using **Open Dev Data** in your project:
+**Open Dev Data**'yı projenizde kullanırken:
 
-**For Code Usage (MIT License):**
-- Include a copy of the MIT License
-- Provide attribution to Electric Capital
+**Kod kullanımı için (MIT License):**
+- MIT License'ın bir kopyasını ekleyin
+- Electric Capital'e atıfta bulunun
 
-**For Data Usage (CC BY 4.0):**
+**Veri kullanımı için (CC BY 4.0):**
 
-Attribution needs to have 3 components:
+Atıfta 3 bileşen bulunmalıdır:
 
 1. **Source**: "Open Dev Data by Electric Capital"
 2. **Link**: https://github.com/electric-capital/open-dev-data
 3. **License**: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 
-**Optional but encouraged:**
-Everyone in the crypto ecosystem benefits from additions to this repository.
-It is a help to everyone to include an ask to contribute next to your attribution.
+**İsteğe bağlı ama teşvik edilir:**
+Kripto ekosistemindeki herkes bu depoya yapılan eklemelerden yararlanır.
+Atfınızın yanına bir katkı çağrısı eklemeniz herkese yardımcı olur.
 
-Sample request language: "If you're working in open source crypto, submit your repository here to be counted."
+Örnek çağrı metni: "Açık kaynak kripto alanında çalışıyorsanız, sayıma dahil edilmesi için deponuzu buraya gönderin."
