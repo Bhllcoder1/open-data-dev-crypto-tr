@@ -4,6 +4,8 @@
 
 # Open Data Dev Crypto TR
 
+**Türkçe sürümü hazırlayan:** [Bhllcoder1](https://github.com/Bhllcoder1). Çeviride Claude'dan yararlanıldı.
+
 > Unofficial Turkish edition of Open Dev Data by Electric Capital, for people who cannot find resources in Turkish. Not prepared or approved by Electric Capital.
 >
 > Verileri değiştiren katkılarınızı https://github.com/electric-capital/open-dev-data adresine gönderin.
