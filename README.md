@@ -2,7 +2,7 @@
 <img width="442" height="143" alt="open_dev_data" src="https://github.com/user-attachments/assets/a0f386d3-eee5-4125-853b-59c50730e917" />
 </h3>
 
-# Open Dev Data Crypto TR
+# Open Data Dev Crypto TR
 
 > Unofficial Turkish edition of Open Dev Data by Electric Capital, for people who cannot find resources in Turkish. Not prepared or approved by Electric Capital.
 >
@@ -26,14 +26,14 @@ CLI (komut satırı) araçlarını kullanmanın en kolay yolu `uvx` kullanmaktı
 
 ```bash
 # Run directly with uvx (downloads and runs the latest version)
-uvx --from git+https://github.com/Bhllcoder1/open-dev-data-tr open-dev-data --help
+uvx --from git+https://github.com/Bhllcoder1/open-data-dev-crypto-tr open-dev-data --help
 ```
 
 Ya da `uv` ile kurun:
 
 ```bash
 # Install with uv
-uv tool install git+https://github.com/Bhllcoder1/open-dev-data-tr
+uv tool install git+https://github.com/Bhllcoder1/open-data-dev-crypto-tr
 
 # Run after installation
 open-dev-data --help
@@ -43,8 +43,8 @@ Alternatif olarak kaynak koddan kurabilirsiniz:
 
 ```bash
 # Clone the repository
-git clone https://github.com/Bhllcoder1/open-dev-data-tr.git
-cd open-dev-data-tr
+git clone https://github.com/Bhllcoder1/open-data-dev-crypto-tr.git
+cd open-data-dev-crypto-tr
 
 # Install with uv
 uv sync
@@ -141,18 +141,18 @@ Verileri indirip incelemek için eksiksiz bir iş akışı:
 
 ```bash
 # 1. Download the lite dataset and launch interactive SQL interface
-uvx --from git+https://github.com/Bhllcoder1/open-dev-data-tr open-dev-data tui --lite
+uvx --from git+https://github.com/Bhllcoder1/open-data-dev-crypto-tr open-dev-data tui --lite
 
 # Or, for full control:
 
 # 2. Download all parquet files
-uvx --from git+https://github.com/Bhllcoder1/open-dev-data-tr open-dev-data download -o ./data --resume
+uvx --from git+https://github.com/Bhllcoder1/open-data-dev-crypto-tr open-dev-data download -o ./data --resume
 
 # 3. Import into DuckDB
-uvx --from git+https://github.com/Bhllcoder1/open-dev-data-tr open-dev-data duckify -i ./data/20251119T124952 -o ecosystem.duckdb --show-schema
+uvx --from git+https://github.com/Bhllcoder1/open-data-dev-crypto-tr open-dev-data duckify -i ./data/20251119T124952 -o ecosystem.duckdb --show-schema
 
 # 4. Open in interactive SQL interface
-uvx --from git+https://github.com/Bhllcoder1/open-dev-data-tr open-dev-data tui --db ecosystem.duckdb
+uvx --from git+https://github.com/Bhllcoder1/open-data-dev-crypto-tr open-dev-data tui --db ecosystem.duckdb
 ```
 
 ## How to update the taxonomy
